@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8e1c18">
 <meta name="color-scheme" content="light only">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="China Trip">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
 <title>China Trip — Master List</title>
 <style>
@@ -185,6 +192,7 @@ button{font:inherit;color:inherit}
 .note-btns{display:flex;gap:8px;margin-top:8px}
 
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+a.btn{color:var(--ink)}
 .btn:hover{border-color:var(--gold)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .btn.primary:hover{background:var(--red-d)}
@@ -247,6 +255,27 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
 .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 10px center;padding-right:32px}
 .dlg-foot{display:flex;gap:8px;margin-top:4px}
 
+/* ---------- chinese names, install, driver card ---------- */
+.zh{display:block;font-size:15.5px;color:var(--ink);opacity:.78;margin-top:1px;letter-spacing:.03em}
+.item.done .zh{opacity:.4}
+.zh-btn{font-size:17px;font-weight:700;color:var(--red)}
+.install{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.install img{width:46px;height:46px;border-radius:11px;flex:none}
+.install b{display:block;font-size:15px}
+.install p{margin:2px 0 0;color:var(--muted)}
+.install .x{margin-inline-start:auto;flex:none;margin-top:-6px;margin-inline-end:-6px}
+.install .btn{margin-top:9px}
+.offline{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:99px;padding:3px 12px}
+#driverDlg{width:min(540px,calc(100vw - 16px))}
+.drv{padding:20px 20px 18px;text-align:center}
+.drv-say{margin:6px 0 0;font-size:20px;color:var(--muted)}
+.drv-zh{margin:10px 0 8px;font-size:clamp(40px,12vw,66px);line-height:1.15;color:var(--ink);word-break:break-all}
+.drv-addr{margin:0 0 12px;font-size:clamp(20px,5.6vw,27px);line-height:1.4}
+.drv-en{margin:0;color:var(--muted);font-size:14px}
+.drv-zh.latin-big{font-family:inherit;font-weight:800;font-size:clamp(30px,9vw,46px)}
+.drv-chk{margin:10px 0 0;font-size:12.5px;color:var(--gold);font-weight:600}
+.drv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
 /* ---------- responsive ---------- */
 @media (max-width:560px){
   .hero{padding-bottom:76px}
@@ -299,6 +328,8 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
 
 <div class="wrap">
   <div class="city-cards" id="cityCards"></div>
+  <div class="install" id="install" hidden></div>
+  <div class="offline" id="offline" hidden>● Offline · showing your saved copy</div>
   <div class="banner" id="storageBanner" hidden>This viewer can't save your ticks. Open the file in Safari or Chrome to keep your progress.</div>
 </div>
 
@@ -386,6 +417,21 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
   </form>
 </dialog>
 
+<dialog id="driverDlg" aria-label="Show to driver">
+  <div class="drv">
+    <div class="dlg-head"><span></span><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <p class="drv-say cnf">请带我去</p>
+    <p class="drv-zh cnf" id="drvZh" lang="zh-Hans"></p>
+    <p class="drv-addr cnf" id="drvAddr" lang="zh-Hans"></p>
+    <p class="drv-en" id="drvEn"></p>
+    <p class="drv-chk" id="drvChk" hidden>Address from online listings and may be out of date. Check the map first.</p>
+    <div class="drv-btns">
+      <button class="btn primary" id="drvCopy">Copy Chinese</button>
+      <a class="btn" id="drvMap" target="_blank" rel="noopener">📍 Open in maps</a>
+    </div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -417,7 +463,7 @@ const P = {
   'bund-tunnel':{n:'Bund Sightseeing Tunnel'},
   'yu-garden':{n:'Yu Garden'},
   'city-god':{n:'City God Temple'},
-  'xuyan':{n:'XUYAN', d:'Imperial Tang Dynasty dinner experience · halal food needs verification', t:['booking','halal']},
+  'xuyan':{n:'XUYAN', d:'Imperial Tang Dynasty dinner experience · halal food needs verification · Wenshui Rd branch (Metro Line 1, Wenshui Rd exit 2)', t:['booking','halal']},
 
   'christkindl':{n:'Christkindlmarkt on the Bund', t:['booking'],
     mq:'Yifeng Galleria, 149 Yuanmingyuan Road, Shanghai',
@@ -445,12 +491,12 @@ const P = {
   'apoli':{n:'Apoli Itabakery'},
   'xishan':{n:'Xishan Cultural Hall', d:'Advance reservation required, according to your information', t:['booking']},
 
-  'eli':{n:'Eli Falafel', d:'🇱🇧 Lebanese', t:['halal']},
+  'eli':{n:'Eli Falafel', d:'🇱🇧 Lebanese · several branches; Jiujiang Rd shown', t:['halal']},
   'sultan':{n:'Sultan (including Mado)', d:'🇹🇷 Turkish', t:['halal']},
   'pasha':{n:'Pasha', d:'🇹🇷 Turkish', t:['halal']},
   'yalla':{n:'Yalla', d:'🇱🇧 Lebanese', t:['halal']},
-  'leyas':{n:'Leyas', d:'🇱🇧 Lebanese', t:['halal']},
-  'efes':{n:'Efes Restaurant', d:'🇹🇷 Turkish', t:['halal']},
+  'leyas':{n:'Leyas', d:'🇱🇧 Lebanese · in Xintiandi', t:['halal']},
+  'efes':{n:'Efes Restaurant', d:'🇹🇷 Turkish · Pudong branch shown; another at 600 Huashan Rd', t:['halal']},
   'garlic':{n:'Garlic Turkish Restaurant', d:'🇹🇷 Turkish', t:['halal']},
   'brothers':{n:'Brothers Kebab', d:'🇹🇷 Turkish', t:['halal']},
 
@@ -463,13 +509,54 @@ const P = {
     facts:[['📍','Grand Gateway 66, 1F Inner Street'],['📅','November 13 – December 6'],['🕙','10:00–22:00']],
     live:{from:'2026-11-13', until:'2026-12-06'}},
 
-  'omg':{n:'OMG Heartbeat Park', d:'Adventure park · mountain attractions and outdoor activities. Transport to confirm.'},
-  'matcha':{n:'Matcha Lake', d:'Exact location needs confirmation', t:['verify']},
+  'omg':{n:'OMG Heartbeat Park', d:'Adventure park · mountain attractions and outdoor activities. In Tonglu County, about 1.5–2 h by car from central Hangzhou. Transport to confirm.'},
+  'matcha':{n:'Matcha Lake', d:'Most likely the Qingshan Lake water forest (nicknamed 抹茶湖) in Lin\'an, about 2 h from Hangzhou. The green colour is seasonal. Location still to confirm.', t:['verify']},
 
-  'grand-alimentari':{n:'Grand Alimentari'},
+  'grand-alimentari':{n:'Grand Alimentari', d:'Listed as Alimentari Grande, T+ Mall, Sanlitun'},
   'qianmen':{n:'Qianmen Street', d:'Traditional shopping street'},
   'wangfujing':{n:'Wangfujing Dajie', d:'Shopping street'},
 };
+/* Chinese name, Chinese address, needs a map check (from online listings).
+   Only names and addresses found in a source are here; nothing is guessed. */
+const ZH = {
+  'disneyland':['上海迪士尼乐园'],
+  'wild-animal':['上海野生动物园'],
+  'bund-tunnel':['外滩观光隧道'],
+  'yu-garden':['豫园'],
+  'city-god':['上海城隍庙'],
+  'xuyan':['叙宴', '静安区汶水路40号'],
+  'christkindl':['益丰·外滩源'],
+  'bund':['外滩'],
+  'rockbund':['外滩源'],
+  'yuanmingyuan':['圆明园路'],
+  'xintiandi':['新天地'],
+  'wukang':['武康大楼'],
+  'french':['法租界'],
+  'nanjing':['南京东路步行街'],
+  'tianzifang':['田子坊'],
+  'xintiandi-style':['新天地时尚购物中心'],
+  'gg66':['港汇恒隆广场', '徐汇区虹桥路1号'],
+  'wiggle':[null, '安福路322号', 1],
+  'heytea':['喜茶'],
+  'apoli':['AP意大利料理面包坊', '西藏北路166号 静安大悦城北座1楼', 1],
+  'eli':[null, '九江路686号1楼', 1],
+  'sultan':['Sultan土耳其餐厅', '武定路801号 PAC购物中心', 1],
+  'pasha':[null, '南昌路125号', 1],
+  'leyas':['蕾娅中东美食', '新天地', 1],
+  'efes':[null, '浦东新区商城路665号 1885文化广场B座', 1],
+  'garlic':['Garlic 大蒜土耳其餐厅', '永嘉路698号', 1],
+  'brothers':[null, '奉贤路310号', 1],
+  'teatro':[null, '太仓路181弄 新天地', 1],
+  'vedas':[null, '常熟路83号3楼', 1],
+  'bistro':[null, '太仓路181弄 新天地北里22-23号', 1],
+  'avengers':['港汇恒隆广场', '徐汇区虹桥路1号'],
+  'omg':['桐庐OMG心跳乐园', '桐庐县瑶琳镇东琳村', 1],
+  'matcha':['青山湖水上森林', '临安区青山湖景区', 1],
+  'qianmen':['前门大街'],
+  'wangfujing':['王府井大街'],
+};
+for(const [id, [zh, zha, chk]] of Object.entries(ZH)) if(P[id]) Object.assign(P[id], {zh, zha, chk:!!chk});
+
 const TAGS = {
   halal:{label:'Halal · verify', tip:'Halal status still needs confirming'},
   booking:{label:'Book ahead', tip:'Tickets or a reservation are needed'},
@@ -540,7 +627,7 @@ function match(id){
   else if(view.tag === 'mine'){ if(!p.custom) return false; }
   else if(view.tag && !(p.t || []).includes(view.tag)) return false;
   if(view.q){
-    const hay = norm([p.n, p.d || '', S.notes[id] || '', ...(p.t || []).map(t => TAGS[t].label),
+    const hay = norm([p.n, p.zh || '', p.zha || '', p.d || '', S.notes[id] || '', ...(p.t || []).map(t => TAGS[t].label),
       ...(p.facts || []).map(f => f[1]), ...(p.hl || [])].join(' '));
     if(!norm(view.q).trim().split(/\s+/).every(w => hay.includes(w))) return false;
   }
@@ -551,8 +638,9 @@ function mapUrl(id){
   const p = place(id), city = (catsOf(id)[0] || {city:CITIES[0]}).city;
   const q = p.mq || `${p.n}, ${city.name}, China`;
   if(S.map === 'google') return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-  if(S.map === 'amap') return 'https://uri.amap.com/search?keyword=' + encodeURIComponent(p.mq ? p.mq.split(',')[0] : p.n) + '&city=' + encodeURIComponent(city.cn) + '&callnative=1';
-  return 'https://maps.apple.com/?q=' + encodeURIComponent(q);
+  if(S.map === 'amap') return 'https://uri.amap.com/search?keyword=' + encodeURIComponent(p.zha ? (p.zha + (p.zh ? ' ' + p.zh : '')) : (p.zh || (p.mq ? p.mq.split(',')[0] : p.n))) + '&city=' + encodeURIComponent(city.cn) + '&callnative=1';
+  const zq = p.zha ? `${city.cn}${p.zha}${p.zh ? ' ' + p.zh : ''}` : (p.zh ? `${city.cn} ${p.zh}` : q);
+  return 'https://maps.apple.com/?q=' + encodeURIComponent(zq);
 }
 const fmtDate = ts => { try{ return new Date(ts).toLocaleDateString('en-GB', {day:'numeric', month:'short'}); }catch(e){ return ''; } };
 
@@ -590,6 +678,7 @@ function itemHtml(id, cat){
       <span class="box" aria-hidden="true">${ICON.check}</span>
       <span class="body">
         <span class="name">${esc(p.n)}</span>
+        ${(p.zh || p.zha) ? `<span class="zh cnf" lang="zh-Hans">${esc(p.zh || p.zha)}</span>` : ''}
         ${p.d ? `<span class="desc">${esc(p.d)}</span>` : ''}
         ${tags ? `<span class="tags">${tags}</span>` : ''}
         ${facts}${hl}
@@ -598,6 +687,7 @@ function itemHtml(id, cat){
     </label>
     <div class="actions">
       <a class="icon-btn" href="${mapUrl(id)}" target="_blank" rel="noopener" title="Open in maps" aria-label="Open ${esc(p.n)} in maps">${ICON.pin}</a>
+      ${(p.zh || p.zha) ? `<button class="icon-btn drv-btn" title="Show to driver" aria-label="Show ${esc(p.n)} in Chinese to a driver"><span class="zh-btn cnf" aria-hidden="true">文</span></button>` : ''}
       <button class="icon-btn note-btn" title="${note ? 'Edit note' : 'Add note'}" aria-label="Note on ${esc(p.n)}">${ICON.note}</button>
       ${p.custom ? `<button class="icon-btn del del-btn" title="Delete" aria-label="Delete ${esc(p.n)}">${ICON.trash}</button>` : ''}
     </div>
@@ -741,6 +831,7 @@ $('#main').addEventListener('click', e => {
   const li = e.target.closest('.item');
   if(!li) return;
   const id = li.dataset.id, box = li.querySelector('.note-edit');
+  if(e.target.closest('.drv-btn')){ openDriver(id); return; }
   if(e.target.closest('.note-btn')){
     box.hidden = !box.hidden;
     if(!box.hidden){ const ta = box.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
@@ -897,8 +988,66 @@ $('#addForm').addEventListener('submit', e => {
   toast('✨ Added ' + n);
 });
 
+/* show-to-driver card */
+const drv = $('#driverDlg');
+let drvId = null;
+function openDriver(id){
+  const p = place(id); if(!p || !(p.zh || p.zha)) return;
+  drvId = id;
+  $('#drvZh').textContent = p.zh || p.n;
+  $('#drvZh').classList.toggle('latin-big', !p.zh);
+  $('#drvEn').hidden = !p.zh;
+  $('#drvChk').hidden = !p.chk;
+  $('#drvAddr').textContent = p.zha ? ((catsOf(id)[0] || {city:CITIES[0]}).city.cn + p.zha) : '';
+  $('#drvAddr').hidden = !p.zha;
+  $('#drvEn').textContent = p.n;
+  $('#drvMap').href = mapUrl(id);
+  drv.showModal();
+}
+drv.addEventListener('click', e => { if(e.target === drv || e.target.closest('[data-close]')) drv.close(); });
+$('#drvCopy').addEventListener('click', async () => {
+  const p = place(drvId);
+  const txt = [p.zh || p.n, p.zha ? $('#drvAddr').textContent : ''].filter(Boolean).join('\n');
+  toast(await copyText(txt) ? '📋 Copied, paste it into DiDi or Amap' : 'Couldn\'t copy');
+});
+
+/* offline + install as an app */
+const isWeb = /^https?:$/.test(location.protocol);
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function showInstall(){
+  const box = $('#install');
+  if(!isWeb || standalone || S.hideInstall || !(isIOS || installEvt)){ box.hidden = true; return; }
+  const how = isIOS
+    ? 'In Safari, tap <b style="display:inline">Share ⬆︎</b>, then <b style="display:inline">Add to Home Screen</b>.'
+    : 'Tap Install to add it to your home screen.';
+  box.innerHTML = `<img src="icon-192.png" alt="">
+    <div><b>Use it offline, like an app</b>
+    <p>${how} It then opens without internet, which helps in China.</p>
+    <p>Ticks made here don't move into the app on their own. Install first and tick in the app, or use Save backup and Restore backup.</p>
+    ${installEvt ? '<button class="btn sm primary" id="installBtn">Install</button>' : ''}</div>
+    <button class="icon-btn x" id="installX" aria-label="Hide this tip">✕</button>`;
+  box.hidden = false;
+}
+$('#install').addEventListener('click', async e => {
+  if(e.target.closest('#installX')){ S.hideInstall = true; save(); showInstall(); }
+  if(e.target.closest('#installBtn') && installEvt){
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    installEvt = null; showInstall();
+    if(r && r.outcome === 'accepted') toast('📲 Installed');
+  }
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; showInstall(); });
+addEventListener('appinstalled', () => { S.hideInstall = true; save(); showInstall(); });
+const netState = () => { $('#offline').hidden = navigator.onLine; };
+addEventListener('online', netState); addEventListener('offline', netState);
+if(isWeb && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 /* init */
 if(!storageOK) $('#storageBanner').hidden = false;
+showInstall(); netState();
 render();
 </script>
 </body>
