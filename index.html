@@ -185,11 +185,11 @@ button{font:inherit;color:inherit}
 .icon-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn.del:hover{color:var(--red)}
 .note-edit{grid-column:1/-1;padding:0 0 12px 40px}
-.note-edit textarea,.field input,.field select{
+.note-edit textarea,.field input,.field select,.fld{
   width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);
   border-radius:12px;padding:9px 12px;outline:none;resize:vertical;-webkit-appearance:none;appearance:none;
 }
-.note-edit textarea:focus,.field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.note-edit textarea:focus,.field input:focus,.field select:focus,.fld:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
 .note-btns{display:flex;gap:8px;margin-top:8px}
 
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 16px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
@@ -277,6 +277,26 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
 .drv-chk{margin:10px 0 0;font-size:12.5px;color:var(--gold);font-weight:600}
 .drv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 
+/* ---------- tags + edit sheet ---------- */
+.c-red{--c:var(--red)}.c-green{--c:var(--green)}.c-gold{--c:var(--gold)}.c-blue{--c:#2f6db3}.c-purple{--c:#7a4bb0}.c-gray{--c:var(--muted)}
+.tag[class*="c-"]{color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border-color:color-mix(in srgb,var(--c) 32%,transparent)}
+#editDlg{width:min(480px,calc(100vw - 20px))}
+.sheet-sub{margin:-8px 0 0;color:var(--muted);font-size:15px}
+.lbl{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:-4px}
+.tag-pick{display:flex;flex-wrap:wrap;gap:7px}
+.tp{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tp .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.tp[aria-pressed="true"]{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent)}
+.tp[aria-pressed="true"] .dot{display:none}
+.tp[aria-pressed="true"]::before{content:"✓"}
+.tp .rm{margin-inline-start:2px;opacity:.55;font-size:17px;line-height:1;padding:0 2px}
+.tp .rm:hover{opacity:1}
+.newtag{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border:1px dashed var(--line);border-radius:12px}
+.newtag .fld{flex:1 1 160px}
+.swatches{display:flex;gap:6px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;padding:0;box-shadow:inset 0 0 0 2px var(--card)}
+.sw[aria-pressed="true"]{border-color:var(--ink)}
+
 /* ---------- responsive ---------- */
 @media (max-width:560px){
   .hero{padding-bottom:76px}
@@ -349,14 +369,7 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
         <button data-status="done" aria-pressed="false">Visited</button>
       </div>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filters">
-      <button class="chip" data-tag="halal" aria-pressed="false">🥙 Halal</button>
-      <button class="chip" data-tag="booking" aria-pressed="false">🎟️ Book ahead</button>
-      <button class="chip" data-tag="verify" aria-pressed="false">❓ To confirm</button>
-      <button class="chip" data-tag="optional" aria-pressed="false">💭 Optional</button>
-      <button class="chip" data-tag="noted" aria-pressed="false">📝 My notes</button>
-      <button class="chip" data-tag="mine" aria-pressed="false">✨ Added by me</button>
-    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filters"></div>
   </div>
 </div>
 
@@ -414,7 +427,25 @@ dialog form{padding:18px 18px 16px;display:grid;gap:12px}
       <label class="field"><span>Category</span><select name="cat" id="fCat"></select></label>
     </div>
     <label class="field"><span>Description (optional)</span><input name="d" maxlength="120" placeholder="e.g. Lebanese, book ahead…"></label>
+    <div class="lbl">Tags (optional)</div>
+    <div class="tag-pick" id="addTags"></div>
     <div class="dlg-foot"><button class="btn primary" type="submit">Add</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="editDlg" aria-labelledby="edTitle">
+  <form id="editForm" method="dialog">
+    <div class="dlg-head"><h3 id="edTitle"></h3><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+    <p class="sheet-sub cnf" id="edSub" lang="zh-Hans"></p>
+    <div class="lbl">Tags · tap to add or remove</div>
+    <div class="tag-pick" id="edTags"></div>
+    <div class="newtag">
+      <input class="fld" id="ntName" maxlength="24" placeholder="New tag, e.g. Kids love it" aria-label="New tag name">
+      <div class="swatches" id="ntColors" role="group" aria-label="Tag colour"></div>
+      <button type="button" class="btn sm" id="ntAdd">Add tag</button>
+    </div>
+    <label class="field"><span>My note</span><textarea class="fld" name="note" rows="3" placeholder="e.g. best at sunset, book via…"></textarea></label>
+    <div class="dlg-foot"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn ghost danger" type="button" id="edDel" hidden style="margin-inline-start:auto">Delete place</button></div>
   </form>
 </dialog>
 
@@ -575,11 +606,13 @@ const ZH = {
 for(const [id, [zh, zha, chk]] of Object.entries(ZH)) if(P[id]) Object.assign(P[id], {zh, zha, chk:!!chk});
 
 const TAGS = {
-  halal:{label:'Halal · verify', tip:'Halal status still needs confirming'},
-  booking:{label:'Book ahead', tip:'Tickets or a reservation are needed'},
-  verify:{label:'To confirm', tip:'Name, location or details need confirming'},
-  optional:{label:'Optional', tip:'Optional stop'},
+  halal:{label:'Halal · verify', tip:'Halal status still needs confirming', color:'green'},
+  booking:{label:'Book ahead', tip:'Tickets or a reservation are needed', color:'red'},
+  verify:{label:'To confirm', tip:'Name, location or details need confirming', color:'gold'},
+  optional:{label:'Optional', tip:'Optional stop', color:'gray'},
 };
+const CHIP = {halal:'🥙 Halal', booking:'🎟️ Book ahead', verify:'❓ To confirm', optional:'💭 Optional'};
+const COLORS = ['blue','red','gold','green','purple','gray'];
 const CONFIRM = [
   {id:'c-disney',  t:'Shanghai Disneyland tickets', ref:'disneyland'},
   {id:'c-xishan',  t:'Xishan Cultural Hall reservation', ref:'xishan'},
@@ -608,7 +641,7 @@ const view = {tab:'all', status:'all', tag:null, q:''};
 let lastPop = null, lastPrepPop = null;
 
 function load(){
-  const def = {done:{}, notes:{}, custom:[], confirm:{}, open:{}, map:'apple'};
+  const def = {done:{}, notes:{}, custom:[], confirm:{}, open:{}, tags:{}, tagDefs:[], map:'apple'};
   try{
     localStorage.setItem(KEY+'-t','1'); localStorage.removeItem(KEY+'-t');
     const raw = localStorage.getItem(KEY);
@@ -635,6 +668,21 @@ function catsOf(id){
   CITIES.forEach(city => city.cats.forEach(cat => { if(itemsOf(cat).includes(id)) r.push({city, cat}); }));
   return r;
 }
+/* tags: built-in ones per place, minus the ones you removed, plus the ones you added */
+const tagDef = t => TAGS[t] || S.tagDefs.find(d => d.id === t);
+const allTags = () => [...Object.keys(TAGS), ...S.tagDefs.map(d => d.id)];
+function tagsOf(id){
+  const p = place(id), m = S.tags[id] || {};
+  const base = (p.t || []).filter(t => !(m.off || []).includes(t));
+  return [...base, ...(m.on || []).filter(t => !base.includes(t))].filter(tagDef);
+}
+function setTags(id, list){
+  const base = place(id).t || [];
+  const on = list.filter(t => !base.includes(t)), off = base.filter(t => !list.includes(t));
+  if(on.length || off.length) S.tags[id] = {on, off}; else delete S.tags[id];
+}
+const tagHtml = t => { const d = tagDef(t); return `<span class="tag c-${d.color}"${d.tip ? ` title="${esc(d.tip)}"` : ''}>${esc(d.label)}</span>`; };
+
 const filtering = () => view.status !== 'all' || !!view.tag || !!view.q;
 
 function match(id){
@@ -643,9 +691,9 @@ function match(id){
   if(view.status === 'done' && !isDone(id)) return false;
   if(view.tag === 'noted'){ if(!S.notes[id]) return false; }
   else if(view.tag === 'mine'){ if(!p.custom) return false; }
-  else if(view.tag && !(p.t || []).includes(view.tag)) return false;
+  else if(view.tag && !tagsOf(id).includes(view.tag)) return false;
   if(view.q){
-    const hay = norm([p.n, p.zh || '', p.zha || '', p.d || '', S.notes[id] || '', ...(p.t || []).map(t => TAGS[t].label),
+    const hay = norm([p.n, p.zh || '', p.zha || '', p.d || '', S.notes[id] || '', ...tagsOf(id).map(t => tagDef(t).label),
       ...(p.facts || []).map(f => f[1]), ...(p.hl || [])].join(' '));
     if(!norm(view.q).trim().split(/\s+/).every(w => hay.includes(w))) return false;
   }
@@ -684,7 +732,7 @@ function itemHtml(id, cat){
   const p = place(id), d = isDone(id), note = S.notes[id] || '';
   let tags = '';
   if(p.live){ const s = liveStatus(p.live); tags += `<span class="tag ${s.cls}" title="Shanghai time">${s.txt}</span>`; }
-  tags += (p.t || []).map(t => `<span class="tag ${t}" title="${esc(TAGS[t].tip)}">${TAGS[t].label}</span>`).join('');
+  tags += tagsOf(id).map(tagHtml).join('');
   if(p.x) tags += '<span class="tag">Not counted</span>';
   if(p.custom) tags += '<span class="tag">✨ Added by me</span>';
   if(d && typeof S.done[id] === 'number') tags += `<span class="tag when">✓ Visited ${fmtDate(S.done[id])}</span>`;
@@ -706,17 +754,20 @@ function itemHtml(id, cat){
     <div class="actions">
       <a class="icon-btn" href="${mapUrl(id)}" target="_blank" rel="noopener" title="Open in maps" aria-label="Open ${esc(p.n)} in maps">${ICON.pin}</a>
       ${(p.zh || p.zha) ? `<button class="icon-btn drv-btn" title="Show to driver" aria-label="Show ${esc(p.n)} in Chinese to a driver"><span class="zh-btn cnf" aria-hidden="true">文</span></button>` : ''}
-      <button class="icon-btn note-btn" title="${note ? 'Edit note' : 'Add note'}" aria-label="Note on ${esc(p.n)}">${ICON.note}</button>
-      ${p.custom ? `<button class="icon-btn del del-btn" title="Delete" aria-label="Delete ${esc(p.n)}">${ICON.trash}</button>` : ''}
-    </div>
-    <div class="note-edit" hidden>
-      <textarea rows="2" placeholder="e.g. best at sunset, book via…">${esc(note)}</textarea>
-      <div class="note-btns"><button class="btn sm primary note-save">Save</button><button class="btn sm ghost note-cancel">Cancel</button></div>
+      <button class="icon-btn edit-btn" title="Tags and note" aria-label="Edit tags and note for ${esc(p.n)}">${ICON.note}</button>
     </div>
   </li>`;
 }
 
+function renderChips(){
+  const list = allTags().map(t => ({k:t, label: CHIP[t] || tagDef(t).label}))
+    .concat([{k:'noted', label:'📝 My notes'}, {k:'mine', label:'✨ Added by me'}]);
+  if(view.tag && !list.some(c => c.k === view.tag)) view.tag = null;
+  $('#chips').innerHTML = list.map(c => `<button class="chip" data-tag="${esc(c.k)}" aria-pressed="${view.tag === c.k}">${esc(c.label)}</button>`).join('');
+}
+
 function render(){
+  renderChips();
   const f = filtering();
   let html = '';
   CITIES.forEach((city, ci) => {
@@ -848,28 +899,9 @@ $('#main').addEventListener('click', e => {
   }
   const li = e.target.closest('.item');
   if(!li) return;
-  const id = li.dataset.id, box = li.querySelector('.note-edit');
+  const id = li.dataset.id;
   if(e.target.closest('.drv-btn')){ openDriver(id); return; }
-  if(e.target.closest('.note-btn')){
-    box.hidden = !box.hidden;
-    if(!box.hidden){ const ta = box.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
-  } else if(e.target.closest('.note-cancel')){
-    box.hidden = true; box.querySelector('textarea').value = S.notes[id] || '';
-  } else if(e.target.closest('.note-save')){
-    const v = box.querySelector('textarea').value.trim();
-    if(v) S.notes[id] = v; else delete S.notes[id];
-    save(); render(); toast(v ? '📝 Note saved' : 'Note removed');
-  } else if(e.target.closest('.del-btn')){
-    const p = place(id);
-    if(!confirm(`Remove “${p.n}” from the list?`)) return;
-    S.custom = S.custom.filter(c => c.id !== id); delete S.done[id]; delete S.notes[id];
-    save(); render(); toast('Place removed');
-  }
-});
-$('#main').addEventListener('keydown', e => {
-  if(e.target.matches('.note-edit textarea') && e.key === 'Enter' && (e.metaKey || e.ctrlKey)){
-    e.target.closest('.item').querySelector('.note-save').click();
-  }
+  if(e.target.closest('.edit-btn')) openEdit(id);
 });
 
 /* events: toolbar */
@@ -969,7 +1001,7 @@ $('#importFile').addEventListener('change', async e => {
     const st = data && data.app === 'china-trip' ? data.state : null;
     if(!st || typeof st.done !== 'object') throw 0;
     if(!confirm('Replace your current progress with this backup?')) return;
-    Object.assign(S, {done:{}, notes:{}, custom:[], confirm:{}, open:{}, map:'apple'}, st);
+    Object.assign(S, {done:{}, notes:{}, custom:[], confirm:{}, open:{}, tags:{}, tagDefs:[], map:'apple'}, st);
     delete S.prep;
     S.custom = (S.custom || []).filter(c => c && c.id && c.n && c.cat).map(c => ({...c, custom:true}));
     save(); render(); toast('📥 Backup restored');
@@ -992,6 +1024,7 @@ fCity.addEventListener('change', fillCats);
 $('#fab').addEventListener('click', () => {
   $('#addForm').reset();
   fCity.value = view.tab !== 'all' ? view.tab : 'sh'; fillCats();
+  addSel = []; drawAddTags();
   dlg.showModal();
 });
 dlg.addEventListener('click', e => { if(e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
@@ -1001,9 +1034,74 @@ $('#addForm').addEventListener('submit', e => {
   if(!n) return;
   const id = 'u-' + Date.now().toString(36);
   S.custom.push({id, n, d:fd.get('d').trim(), cat:fd.get('cat'), custom:true});
+  setTags(id, addSel);
   save(); dlg.close();
   reveal(id);
   toast('✨ Added ' + n);
+});
+
+/* tag pickers: add dialog + edit sheet */
+let addSel = [], edId = null, edSel = [], ntColor = 'blue';
+function pickHtml(sel, removable){
+  return allTags().map(t => { const d = tagDef(t);
+    return `<button type="button" class="tp c-${d.color}" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}"><span class="dot"></span>${esc(d.label)}${
+      removable && !TAGS[t] ? `<span class="rm" data-rm="${esc(t)}" title="Delete this tag everywhere" aria-label="Delete tag ${esc(d.label)}">×</span>` : ''}</button>`;
+  }).join('');
+}
+const toggleIn = (arr, t) => arr.includes(t) ? arr.filter(x => x !== t) : [...arr, t];
+function drawAddTags(){ $('#addTags').innerHTML = pickHtml(addSel, false); }
+$('#addTags').addEventListener('click', e => { const b = e.target.closest('.tp'); if(b){ addSel = toggleIn(addSel, b.dataset.t); drawAddTags(); } });
+
+const ed = $('#editDlg');
+function drawEdit(){
+  $('#edTags').innerHTML = pickHtml(edSel, true);
+  $('#ntColors').innerHTML = COLORS.map(c => `<button type="button" class="sw c-${c}" data-c="${c}" aria-pressed="${c === ntColor}" aria-label="${c}"></button>`).join('');
+}
+function openEdit(id){
+  const p = place(id); edId = id; edSel = tagsOf(id);
+  $('#edTitle').textContent = p.n;
+  $('#edSub').textContent = p.zh || ''; $('#edSub').hidden = !p.zh;
+  $('#editForm').note.value = S.notes[id] || '';
+  $('#ntName').value = ''; $('#edDel').hidden = !p.custom;
+  drawEdit(); ed.showModal();
+}
+$('#edTags').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if(rm){
+    const t = rm.dataset.rm, d = tagDef(t);
+    if(!confirm(`Delete the tag “${d.label}” from every place?`)) return;
+    S.tagDefs = S.tagDefs.filter(x => x.id !== t);
+    for(const k in S.tags){ const m = S.tags[k]; m.on = (m.on || []).filter(x => x !== t); if(!m.on.length && !(m.off || []).length) delete S.tags[k]; }
+    edSel = edSel.filter(x => x !== t);
+    save(); drawEdit(); render(); toast('Tag deleted');
+    return;
+  }
+  const b = e.target.closest('.tp'); if(b){ edSel = toggleIn(edSel, b.dataset.t); drawEdit(); }
+});
+$('#ntColors').addEventListener('click', e => { const b = e.target.closest('.sw'); if(b){ ntColor = b.dataset.c; drawEdit(); } });
+$('#ntAdd').addEventListener('click', () => {
+  const label = $('#ntName').value.trim().slice(0, 24);
+  if(!label){ $('#ntName').focus(); return; }
+  let t = allTags().find(x => tagDef(x).label.toLowerCase() === label.toLowerCase());
+  if(!t){ t = 't-' + Date.now().toString(36); S.tagDefs.push({id:t, label, color:ntColor}); save(); }
+  if(!edSel.includes(t)) edSel.push(t);
+  $('#ntName').value = ''; drawEdit(); renderChips();
+});
+$('#ntName').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); $('#ntAdd').click(); } });
+ed.addEventListener('click', e => { if(e.target === ed || e.target.closest('[data-close]')) ed.close(); });
+$('#editForm').addEventListener('submit', e => {
+  e.preventDefault();
+  setTags(edId, edSel);
+  const v = e.target.note.value.trim();
+  if(v) S.notes[edId] = v; else delete S.notes[edId];
+  save(); ed.close(); render(); toast('✓ Saved');
+});
+$('#edDel').addEventListener('click', () => {
+  const p = place(edId);
+  if(!confirm(`Remove “${p.n}” from the list?`)) return;
+  S.custom = S.custom.filter(c => c.id !== edId);
+  delete S.done[edId]; delete S.notes[edId]; delete S.tags[edId];
+  save(); ed.close(); render(); toast('Place removed');
 });
 
 /* show-to-driver card */
