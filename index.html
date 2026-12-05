@@ -440,6 +440,7 @@ const CITIES = [
   {id:'sh', name:'Shanghai', cn:'上海', cats:[
     {id:'sh-events', icon:'🎢', title:'Attractions & experiences', items:['disneyland','romance-park','wild-animal','bund-tunnel','yu-garden','city-god','xuyan']},
     {id:'sh-xmas',   icon:'🎄', title:'Christmas market', items:['christkindl']},
+    {id:'sh-ai',     icon:'🤖', title:'AI events during your trip', items:['robot-expo','aidc-expo']},
     {id:'sh-walks',  icon:'🚶', title:'Walking areas', items:['bund','rockbund','yuanmingyuan','xintiandi','wukang','french']},
     {id:'sh-malls',  icon:'🛍️', title:'Shopping streets & malls', items:['nanjing','tianzifang','xintiandi-style','stc','gg66']},
     {id:'sh-shops',  icon:'🛒', title:'Shops', items:['wiggle','wow']},
@@ -470,6 +471,19 @@ const P = {
     facts:[['📍','Yifeng Galleria, 149 Yuanmingyuan Road'],['📅','Until December 27'],['🚫','Closed Monday and Tuesday'],['🎟️','Tickets from ¥30']],
     hl:['House of Chocolate','Potato House','Ferrero Rocher Christmas tree'],
     live:{until:'2026-12-27', closed:[1,2]}},
+
+  'robot-expo':{n:'Shanghai International Humanoid Robot Exhibition 2026',
+    d:'Same venue as the AI Data Centre exhibition, so you can visit both on one day.',
+    mq:'Shanghai New International Expo Centre, 2345 Longyang Road, Pudong, Shanghai',
+    facts:[['📍','Shanghai New International Expo Centre'],['📅','9–11 December 2026'],['✅','Listed on Shanghai\'s official government website, per your notes']],
+    hl:['Humanoid robots and intelligent systems','Robotics manufacturers and suppliers','Business networking'],
+    live:{from:'2026-12-09', until:'2026-12-11'}},
+  'aidc-expo':{n:'International AI Data Centre Technology Exhibition',
+    d:'Same venue as the Humanoid Robot exhibition, so you can visit both on one day.',
+    mq:'Shanghai New International Expo Centre, 2345 Longyang Road, Pudong, Shanghai',
+    facts:[['📍','Shanghai New International Expo Centre'],['📅','9–11 December 2026']],
+    hl:['AI infrastructure and computing','Data centre cooling technologies','Potential infrastructure suppliers'],
+    live:{from:'2026-12-09', until:'2026-12-11'}},
 
   'bund':{n:'The Bund'},
   'rockbund':{n:'Rockbund'},
@@ -525,6 +539,8 @@ const ZH = {
   'yu-garden':['豫园'],
   'city-god':['上海城隍庙'],
   'xuyan':['叙宴', '静安区汶水路40号'],
+  'robot-expo':['上海国际具身智能机器人产业大会暨展览会', '浦东新区龙阳路2345号 上海新国际博览中心'],
+  'aidc-expo':['上海新国际博览中心', '浦东新区龙阳路2345号'],
   'christkindl':['益丰·外滩源'],
   'bund':['外滩'],
   'rockbund':['外滩源'],
@@ -572,6 +588,7 @@ const CONFIRM = [
   {id:'c-stc',     t:'Exact name and location of STC Mall', ref:'stc'},
   {id:'c-halal',   t:'Halal status of restaurants', ref:'eli'},
   {id:'c-omg',     t:'Transportation to OMG Heartbeat Park', ref:'omg'},
+  {id:'c-ai',      t:'Registration and opening hours for the AI exhibitions', ref:'robot-expo'},
 ];
 const ICON = {
   pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
